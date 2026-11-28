@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- DOMAIN VALIDATORS ---
+    function isValidProject(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 60 &&
+             data.colorKey in ['cobalt', 'emerald', 'coral', 'amber', 'violet', 'cyan'] &&
+             data.iconKey in ['folder', 'work', 'home', 'fitness', 'study', 'shopping'] &&
+             data.sortOrder is int &&
+             data.sortOrder >= 0 &&
+             data.sortOrder <= 1000000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidTask(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidId(data.projectId) &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.notes is string &&
+             data.notes.size() <= 2000 &&
+             data.completed is bool &&
+             data.priority in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.recurrence in ['NONE', 'DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] &&
+             (!('dueAtEpochMillis' in data) || data.dueAtEpochMillis == null || (data.dueAtEpochMillis is int && data.dueAtEpochMillis >= 0)) &&
+             (!('reminderAtEpochMillis' in data) || data.reminderAtEpochMillis == null || (data.reminderAtEpochMillis is int && data.reminderAtEpochMillis >= 0)) &&
+             (!('completedAtEpochMillis' in data) || data.completedAtEpochMillis == null || (data.completedAtEpochMillis is int && data.completedAtEpochMillis >= 0)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // --- USER-SCOPED PROJECTS ---
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       projectId != 'inbox' &&
+                       incoming().keys().hasAll(['userId', 'name', 'colorKey', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'colorKey', 'iconKey', 'sortOrder', 'createdAt', 'updatedAt']) &&
+                       isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       projectId != 'inbox' &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'colorKey', 'iconKey', 'sortOrder', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(projectId) && projectId != 'inbox';
+    }
+
+    // --- USER-SCOPED TASKS ---
+    match /users/{userId}/tasks/{taskId} {
+      allow get: if isOwner(userId) && isValidId(taskId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll(['userId', 'projectId', 'title', 'notes', 'completed', 'priority', 'recurrence', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'projectId', 'title', 'notes', 'completed', 'priority', 'recurrence', 'dueAtEpochMillis', 'reminderAtEpochMillis', 'completedAtEpochMillis', 'createdAt', 'updatedAt']) &&
+                       isValidTask(incoming(), userId) &&
+                       (incoming().projectId == 'inbox' || exists(/databases/$(database)/documents/users/$(userId)/projects/$(incoming().projectId)));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Toggle task completion state
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'completedAtEpochMillis', 'updatedAt']) ||
+                         // Action 2: Edit task details, dates, recurrence, or move project
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['projectId', 'title', 'notes', 'completed', 'priority', 'recurrence', 'dueAtEpochMillis', 'reminderAtEpochMillis', 'completedAtEpochMillis', 'updatedAt']) &&
+                           (incoming().projectId == existing().projectId || incoming().projectId == 'inbox' || exists(/databases/$(database)/documents/users/$(userId)/projects/$(incoming().projectId)))
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+  }
+}

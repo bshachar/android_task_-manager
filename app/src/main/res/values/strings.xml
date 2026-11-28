@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">Taskflow</string>
+
+    <!-- Auth & Cloud Sync -->
+    <string name="auth_headline">Organize every flow,\nsynced everywhere.</string>
+    <string name="auth_subtitle">Projects, smart due dates, recurring schedules, and gentle push reminders across all your devices.</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_security_note">Secured by Google Sign-In &amp; Cloud Firestore</string>
+    <string name="sync_status_synced">Cloud Synced</string>
+    <string name="sync_status_syncing">Syncing…</string>
+    <string name="sync_status_offline">Offline · Queued</string>
+
+    <!-- Navigation & Projects -->
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_projects">Projects</string>
+    <string name="project_all">All Tasks</string>
+    <string name="project_inbox">Inbox</string>
+    <string name="new_project">New Project</string>
+    <string name="edit_project">Edit Project</string>
+    <string name="delete_project">Delete Project</string>
+    <string name="project_name_label">Project name</string>
+    <string name="project_name_hint">e.g., Product Launch, Fitness, Home</string>
+    <string name="project_color_label">Accent color</string>
+    <string name="project_icon_label">Category icon</string>
+
+    <!-- Tasks -->
+    <string name="new_task">New Task</string>
+    <string name="edit_task">Edit Task</string>
+    <string name="task_title_label">Task title</string>
+    <string name="task_title_hint">What needs to get done?</string>
+    <string name="task_notes_label">Notes</string>
+    <string name="task_notes_hint">Add context, links, or checklist details…</string>
+    <string name="task_project_label">Project</string>
+    <string name="task_priority_label">Priority</string>
+    <string name="task_due_date_label">Due date</string>
+    <string name="task_reminder_label">Push reminder</string>
+    <string name="task_recurrence_label">Repeat</string>
+    <string name="save_task">Save Task</string>
+    <string name="save_project">Save Project</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
+    <string name="completed_section">Completed</string>
+    <string name="upcoming_section">Active</string>
+    <string name="empty_tasks_title">All clear here</string>
+    <string name="empty_tasks_subtitle">Tap + to add a task with due dates, recurring schedules, or push reminders.</string>
+    <string name="gesture_hint">Swipe right to complete · Swipe left to delete · Long-press for quick actions</string>
+
+    <!-- Notifications & Theme -->
+    <string name="notification_channel_name">Task Reminders</string>
+    <string name="notification_channel_desc">Scheduled due-date and recurring task reminders</string>
+    <string name="notification_permission_banner">Enable push notifications to receive task reminders on time.</string>
+    <string name="enable_notifications">Enable</string>
+    <string name="test_notification">Send Test Reminder</string>
+    <string name="theme_mode_title">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="sign_out">Sign out</string>
+</resources>

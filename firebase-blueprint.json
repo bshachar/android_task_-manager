@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A user-owned project category used to organize tasks with a custom color and icon.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated Google user who owns this project."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the project (1-60 chars)."
+        },
+        "colorKey": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "coral", "amber", "violet", "cyan"],
+          "description": "Curated accent color key for the project."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["folder", "work", "home", "fitness", "study", "shopping"],
+          "description": "Icon identifier for the project."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Ordering weight for display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp() on every write."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "colorKey",
+        "iconKey",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "A user-owned task belonging to Inbox or a specific Project, supporting due dates, reminders, and recurrence.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated Google user who owns this task."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Either 'inbox' or a valid Project document ID owned by the user."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task title (1-200 chars)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes or details (0-2000 chars)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task has been completed."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Task priority level."
+        },
+        "recurrence": {
+          "type": "string",
+          "enum": ["NONE", "DAILY", "WEEKLY", "BIWEEKLY", "MONTHLY"],
+          "description": "Recurring cadence for automatically scheduling the next task occurrence."
+        },
+        "dueAtEpochMillis": {
+          "type": "integer",
+          "description": "Optional due date/time in UTC epoch milliseconds."
+        },
+        "reminderAtEpochMillis": {
+          "type": "integer",
+          "description": "Optional local push notification reminder time in UTC epoch milliseconds."
+        },
+        "completedAtEpochMillis": {
+          "type": "integer",
+          "description": "Optional completion timestamp in UTC epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp() on every write."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "title",
+        "notes",
+        "completed",
+        "priority",
+        "recurrence",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/Project"
+      },
+      "description": "User-isolated collection of Taskflow project categories."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/TaskItem"
+      },
+      "description": "User-isolated collection of tasks with due dates, reminders, and recurrence."
+    }
+  }
+}

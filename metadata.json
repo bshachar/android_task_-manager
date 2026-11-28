@@ -1,0 +1,6 @@
+{
+  "name": "Taskflow",
+  "description": "Cloud-synced task manager with project categorization, due dates, recurring tasks, push reminders, gesture controls, and dark mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
